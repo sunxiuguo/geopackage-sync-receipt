@@ -47,6 +47,20 @@ replace(replace(replace(lower("survey_uuid"), '{', ''), '}', ''), '-', '')
 
 Select the RETURNED layer first: the synthetic missing insert above should select exactly one feature there and zero in the faulted MASTER. Zero or multiple hits where you expected one require investigation; never rewrite existing keys to make the lookup work. This expression is tested for standard dashed, brace-wrapped and compact Id128 UUIDs in QGIS 3.40.6; other custom storage formats may need a corresponding read-only lookup. This lets the operator locate and manually review the relevant records in the existing project. For a deletion candidate, examine the base and master before taking action. Never apply this report as a change set; preserve unresolved source files, investigate the correct target and sync logs, and decide corrective action using QField/QGIS separately. No automatic correction is added.
 
+### Reproduce the missing-insert map
+
+The following native QGIS render comes from the generated fictitious receipt above. The same normalized UUID is selected once in RETURNED and zero times in MASTER. The map extents are identical; the orange point marks the returned feature, not a real survey coordinate.
+
+![Fictitious native QGIS comparison: one selected returned feature, zero selected master features](docs/lookup-demo.png)
+
+To reproduce the illustration using the already-created **synthetic** `demo` folder and `review.json`:
+
+```sh
+QT_QPA_PLATFORM=offscreen /usr/bin/python3 render_lookup.py demo review.json lookup.png
+```
+
+The optional script checks the expected fixture counts and input hashes, uses the actual QGIS provider, and refuses to overwrite an existing output. It is only a demonstration of the receipt-to-layer-review step, not a general map generator or real field-device sync test. No basemap or external service is contacted. Linux QGIS 3.40.6 produced the illustrated native render; font and rendering details may differ on other systems.
+
 ## Receipt interpretation
 
 The JSON contains file roles, exact paths/layer names, feature counts, file SHA-256, excluded and checked fields, UUID, field name, kind and status for each expected edit observation, plus unrelated master differences. No raw attribute values or geometry coordinates are written. Insert/delete rows operate at feature level; existing-feature change comparisons operate at field or geometry level.
